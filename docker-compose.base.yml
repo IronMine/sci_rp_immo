@@ -1,0 +1,24 @@
+services:
+  backend:
+    environment:
+      - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD}@sci_rp_immo-db:5432/sci_rp_immo
+      - RUST_LOG=info
+    restart: unless-stopped
+    depends_on:
+      sci_rp_immo-db:
+        condition: service_healthy
+  sci_rp_immo-db:
+    image: postgres:18.0-alpine3.22
+    container_name: sci_rp_immo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sci_rp_immo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5

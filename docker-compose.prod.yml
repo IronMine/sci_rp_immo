@@ -1,0 +1,17 @@
+name: sci_rp_immo
+services:
+  backend:
+    image: "thelifusaktis/sci_rp_immo-backend:latest"
+    container_name: sci_rp_immo-backend
+  nginx:
+    image: "thelifusaktis/sci_rp_immo-nginx:latest"
+    container_name: sci_rp_immo-nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/letsencrypt/live/${HTTPS_FOLDER}/privkey.pem:/etc/letsencrypt/live/sci_rp_immo/privkey.pem:ro
+      - /etc/letsencrypt/live/${HTTPS_FOLDER}/fullchain.pem:/etc/letsencrypt/live/sci_rp_immo/fullchain.pem:ro
